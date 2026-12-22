@@ -1,4 +1,14 @@
-const { SharpApiCoreService, SharpApiJobTypeEnum } = require('@sharpapi/sharpapi-node-core');
+const { SharpApiCoreService } = require('@sharpapi/sharpapi-node-core');
+const { name, version } = require('../package.json');
+
+const SUNSET_DATE = '2027-06-16';
+let deprecationWarned = false;
+
+function warnDeprecated() {
+  if (deprecationWarned) return;
+  deprecationWarned = true;
+  console.warn(`[${name}] This SharpAPI endpoint is deprecated and stops working on ${SUNSET_DATE}.`);
+}
 
 /**
  * Service for generating product introductions using SharpAPI.com
@@ -10,7 +20,7 @@ class SharpApiProductIntroService extends SharpApiCoreService {
    * @param {string} [apiBaseUrl='https://sharpapi.com/api/v1'] - API base URL
    */
   constructor(apiKey, apiBaseUrl = 'https://sharpapi.com/api/v1') {
-    super(apiKey, apiBaseUrl, '@sharpapi/sharpapi-node-product-intro/1.0.1');
+    super(apiKey, apiBaseUrl, `${name}/${version}`);
   }
 
   /**
@@ -23,14 +33,16 @@ class SharpApiProductIntroService extends SharpApiCoreService {
    * @param {number|null} maxLength
    * @param {string|null} voiceTone
    * @returns {Promise<string>} - The status URL.
+   * @deprecated The endpoint stops working on 2027-06-16.
    */
   async generateProductIntro(productData, language = null, maxLength = null, voiceTone = null) {
+    warnDeprecated();
     const data = { content: productData };
     if (language) data.language = language;
     if (maxLength) data.max_length = maxLength;
     if (voiceTone) data.voice_tone = voiceTone;
 
-    const response = await this.makeRequest('POST', SharpApiJobTypeEnum.ECOMMERCE_PRODUCT_INTRO.url, data);
+    const response = await this.makeRequest('POST', '/ecommerce/product_intro', data);
     return this.parseStatusUrl(response);
   }
 }
